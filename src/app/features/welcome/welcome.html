@@ -1,0 +1,51 @@
+<main class="relative flex h-dvh flex-col overflow-hidden bg-gradient-to-br from-slate-50 via-white to-indigo-100 px-5 py-4 sm:px-8 sm:py-5 lg:px-20">
+  <div class="pointer-events-none absolute -right-20 top-0 h-96 w-96 rounded-full bg-indigo-200/50 blur-3xl" aria-hidden="true"></div>
+  <div class="pointer-events-none absolute bottom-0 left-0 h-64 w-64 rounded-full bg-indigo-100/70 blur-3xl" aria-hidden="true"></div>
+
+  <div class="relative mx-auto flex h-full w-full max-w-7xl flex-col">
+    <header class="flex shrink-0 items-center gap-3">
+      <span class="brand-mark h-12 w-12" aria-hidden="true">
+        <span class="text-xs font-extrabold tracking-tight">GKE</span>
+        <span class="absolute bottom-1.5 right-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-300"></span>
+      </span>
+      <span class="grid gap-1">
+        <strong class="text-base font-bold text-slate-900">Gurukripa Enterprises</strong>
+        <span class="text-xs font-semibold tracking-widest text-indigo-600">SMART BILLING</span>
+      </span>
+    </header>
+
+    <section class="flex flex-1 flex-col items-center justify-center gap-2 lg:flex-row lg:justify-between lg:gap-12" aria-labelledby="welcome-title">
+      <div class="order-2 w-full max-w-xl lg:order-1">
+        <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white/80 px-3 py-1.5 text-sm font-medium text-indigo-700 shadow-sm">
+          <span class="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+          {{ greeting }}
+        </p>
+        <h1 id="welcome-title" class="text-4xl font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+          Welcome to<br /><span class="text-indigo-700">Smart Billing</span>
+        </h1>
+        <p class="mt-3 text-base leading-6 text-slate-600 sm:text-lg">
+          Create and manage your business invoices with ease.
+        </p>
+        <button
+          class="primary-button mt-5 inline-flex min-h-12 cursor-pointer items-center justify-center gap-3 rounded-xl px-6 py-3 text-sm font-semibold shadow-lg shadow-indigo-900/20 hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600"
+          type="button"
+          routerLink="/home"
+        >
+          Get started
+          <svg class="h-5 w-5" lucideArrowRight aria-hidden="true"></svg>
+        </button>
+      </div>
+
+      <figure class="relative order-1 mx-auto w-full max-w-xs sm:max-w-sm lg:order-2 lg:max-w-md" aria-label="Abstract smartphone illustration">
+        <div class="absolute inset-4 rounded-full bg-indigo-200/60 blur-3xl" aria-hidden="true"></div>
+        <img
+          class="relative h-44 w-full object-contain transition-transform duration-300 hover:scale-105 sm:h-56 lg:h-96"
+          src="images/welcome-illustration.svg"
+          alt="Abstract smartphone with a success checkmark"
+        >
+        <span class="absolute right-8 top-8 h-4 w-4 rounded-full bg-amber-400 shadow-lg shadow-amber-300/50 motion-safe:animate-pulse" aria-hidden="true"></span>
+        <span class="absolute bottom-8 left-6 h-3 w-3 rounded-full bg-cyan-500 shadow-lg shadow-cyan-300/50 motion-safe:animate-pulse" aria-hidden="true"></span>
+      </figure>
+    </section>
+  </div>
+</main>

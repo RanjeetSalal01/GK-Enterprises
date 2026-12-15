@@ -1,0 +1,55 @@
+<section aria-labelledby="history-title">
+  <h1 id="history-title" class="page-title">Bill history</h1>
+
+  <label class="relative mt-3 block">
+    <span class="sr-only">Search invoice number or customer</span>
+    <svg class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" lucideSearch aria-hidden="true"></svg>
+    <input
+      class="form-input rounded-xl pl-10 pr-3 placeholder:text-slate-400"
+      type="search"
+      name="bill-search"
+      placeholder="Search invoice no. or customer"
+      [(ngModel)]="searchTerm"
+    >
+  </label>
+
+  <div class="mt-3 grid grid-cols-2 gap-3">
+    <label class="grid gap-1 text-xs text-slate-500">
+      From
+      <input
+        class="form-input min-w-0 rounded-xl"
+        type="date"
+        name="from-date"
+        [(ngModel)]="fromDate"
+      >
+    </label>
+    <label class="grid gap-1 text-xs text-slate-500">
+      To
+      <input
+        class="form-input min-w-0 rounded-xl"
+        type="date"
+        name="to-date"
+        [(ngModel)]="toDate"
+      >
+    </label>
+  </div>
+
+  <div class="mt-3 space-y-3" aria-live="polite">
+    @for (bill of filteredBills; track bill.invoiceNumber) {
+      <article class="surface-card flex items-center justify-between gap-3 px-4 py-4 transition-colors hover:border-indigo-200 hover:shadow-md">
+        <div class="min-w-0">
+          <h2 class="truncate text-sm font-semibold text-slate-900">{{ bill.customer }}</h2>
+          <p class="mt-1 text-xs text-slate-500">
+            {{ bill.invoiceNumber }} · {{ formatDate(bill.date) }} · rev {{ bill.revision }}
+          </p>
+        </div>
+        <p class="shrink-0 text-sm font-semibold text-slate-900">{{ formatAmount(bill.amount) }}</p>
+      </article>
+    } @empty {
+      <div class="surface-card border-dashed border-slate-300 px-4 py-10 text-center">
+        <p class="text-sm font-medium text-slate-700">No bills found</p>
+        <p class="mt-1 text-xs text-slate-500">Try another search or date range.</p>
+      </div>
+    }
+  </div>
+</section>
