@@ -1,11 +1,22 @@
 <div class="min-h-dvh bg-gradient-to-br from-slate-50 via-white to-indigo-50/50 text-slate-900">
-  <aside class="fixed inset-y-0 left-0 z-20 hidden w-52 flex-col border-r border-indigo-100/70 bg-white/90 px-4 py-4 backdrop-blur lg:flex">
-    <a class="group flex items-center gap-2" routerLink="/home" aria-label="Gurukripa Enterprises home">
-      <span class="brand-mark h-9 w-9 rounded-xl group-focus-visible:ring-4 group-focus-visible:ring-indigo-100 group-hover:scale-105">
+  <aside
+    class="fixed inset-y-0 left-0 z-20 hidden w-52 flex-col border-r border-indigo-100/70 bg-white/90 px-4 py-4 backdrop-blur lg:flex"
+  >
+    <a
+      class="group flex items-center gap-2"
+      routerLink="/home"
+      aria-label="Gurukripa Enterprises home"
+    >
+      <span
+        class="brand-mark h-9 w-9 rounded-xl group-focus-visible:ring-4 group-focus-visible:ring-indigo-100 group-hover:scale-105"
+      >
         <span class="text-[9px] font-extrabold tracking-tight">GKE</span>
-        <span class="absolute bottom-1 right-1 h-2 w-2 rounded-full border border-white bg-emerald-300" aria-hidden="true"></span>
+        <span
+          class="absolute bottom-1 right-1 h-2 w-2 rounded-full border border-white bg-emerald-300"
+          aria-hidden="true"
+        ></span>
       </span>
-      <span class="text-sm font-semibold leading-4">Gurukripa<br>Enterprises</span>
+      <span class="text-sm font-semibold leading-4">Gurukripa<br />Enterprises</span>
     </a>
 
     <nav class="mt-7 space-y-1" aria-label="Primary navigation">
@@ -25,34 +36,19 @@
   </aside>
 
   <div class="min-h-dvh lg:pl-52">
-    <div class="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-4 pb-20 pt-4 sm:px-6 sm:pt-8 lg:pb-5">
-      <header class="flex shrink-0 items-center justify-between">
-        <a class="group flex items-center gap-3" routerLink="/home" aria-label="Gurukripa Enterprises home">
-          <span class="brand-mark h-10 w-10 group-focus-visible:ring-4 group-focus-visible:ring-indigo-100 group-hover:scale-105">
-            <span class="text-[10px] font-extrabold tracking-tight">GKE</span>
-            <span class="absolute bottom-1 right-1 h-2 w-2 rounded-full border border-white bg-emerald-300" aria-hidden="true"></span>
-          </span>
-          <span class="grid gap-0.5">
-            <strong class="text-sm font-semibold text-slate-900 sm:text-base">Gurukripa Enterprises</strong>
-            <span class="text-xs font-medium tracking-wide text-indigo-600">SMART BILLING</span>
-          </span>
-        </a>
-        <!-- <a
-          class="grid h-10 w-10 place-items-center rounded-xl text-slate-500 transition-colors hover:bg-white hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-          routerLink="/settings"
-          aria-label="Settings"
-        >
-          <svg class="h-5 w-5" lucideSettings aria-hidden="true"></svg>
-        </a> -->
-      </header>
-
-      <main class="mt-5 flex-1 sm:mt-6">
+    <div
+      class="mx-auto flex min-h-dvh w-full max-w-4xl flex-col px-4 pb-20 pt-4 sm:px-6 lg:pt-8 lg:pb-5"
+    >
+      <main class="flex-1">
         <router-outlet />
       </main>
     </div>
   </div>
 
-  <nav class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-indigo-100 bg-white/95 px-2 py-2 shadow-[0_-8px_24px_-20px_rgba(30,41,59,0.5)] backdrop-blur lg:hidden" aria-label="Primary navigation">
+  <nav
+    class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-indigo-100 bg-white/95 px-2 py-2 shadow-[0_-8px_24px_-20px_rgba(30,41,59,0.5)] backdrop-blur lg:hidden"
+    aria-label="Primary navigation"
+  >
     @for (item of navigationItems; track item.label) {
       <a
         class="flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium text-slate-500 transition-colors hover:text-indigo-700"

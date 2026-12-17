@@ -50,7 +50,7 @@ export class Settings implements OnInit {
   // Main form data
   settingsModel = signal<SettingsModel>({
     company: {
-      name: 'Gurukripa Enterprises',
+      name: '',
       description: '',
       address: '',
       gstin: '',
@@ -68,9 +68,9 @@ export class Settings implements OnInit {
 
     invoiceSettings: {
       prefix: 'INV',
-      financialYear: '2026',
-      nextNumber: 53,
-      padding: 3,
+      financialYear: '0',
+      nextNumber: 0,
+      padding: 0,
     },
 
     notes: [],
@@ -107,7 +107,7 @@ export class Settings implements OnInit {
           console.log(this.settingsForm().value());
         },
         error: (error) => {
-          toast.error('Error fetching company info. Please try again.');
+          this.settingsForm().reset();
         },
       });
     } catch (error) {
@@ -164,7 +164,7 @@ export class Settings implements OnInit {
   invoiceNumberPreview() {
     const { prefix, financialYear, nextNumber, padding } = this.settingsModel().invoiceSettings;
 
-    return `${prefix}/${financialYear}/${String(nextNumber).padStart(padding, '0')}`;
+    return `${prefix}/${financialYear}/${String(nextNumber || 0).padStart(padding || 0, '0')}`;
   }
 
   saveSettings(event: Event): void {

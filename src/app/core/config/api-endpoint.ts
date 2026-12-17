@@ -25,4 +25,18 @@ export class ApiEndpoint {
   history = {
     getHistory: 'history/getHistory',
   };
+
+  product = {
+    getProducts: 'product/getProducts',
+    getProductById: 'product/getProductById',
+    createOrUpdateProduct: 'product/createOrUpdateProduct',
+    deleteProduct: 'product/deleteProduct',
+  };
+
+  customer = {
+    getCustomers: 'customer/getCustomers',
+    createOrUpdateCustomer: 'customer/createOrUpdateCustomer',
+    getCustomerById: 'customer/getCustomerById',
+    deleteCustomer: 'customer/deleteCustomer',
+  };
 }

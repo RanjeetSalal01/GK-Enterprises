@@ -5,7 +5,9 @@ import {
   LucideFilePlus,
   LucideHistory,
   LucideHouse,
+  LucidePackage,
   LucideSettings,
+  LucideUser,
   type LucideIcon,
 } from '@lucide/angular';
 
@@ -28,14 +30,19 @@ export class HomeLayout {
       icon: LucideHouse,
     },
     {
-      label: 'Create Bill',
+      label: 'Billing',
       route: '/create-bill',
       icon: LucideFilePlus,
     },
     {
-      label: 'History',
-      route: '/history',
-      icon: LucideHistory,
+      label: 'Product',
+      route: '/product',
+      icon: LucidePackage,
+    },
+    {
+      label: 'Customer',
+      route: '/customer',
+      icon: LucideUser,
     },
     {
       label: 'Settings',

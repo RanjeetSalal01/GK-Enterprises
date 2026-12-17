@@ -1,0 +1,85 @@
+<section class="mx-auto w-full max-w-2xl" aria-labelledby="product-form-heading">
+  <a
+    routerLink="/product"
+    class="mb-4 inline-flex min-h-9 items-center gap-2 rounded-lg px-2 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+  >
+    <svg class="h-4 w-4" lucideArrowLeft aria-hidden="true"></svg>
+    Back to products
+  </a>
+
+  <div class="surface-card p-5 sm:p-6">
+    <header class="mb-5">
+      <h1 id="product-form-heading" class="page-title">
+        {{ isEdit ? 'Edit product' : 'New product' }}
+      </h1>
+      <p class="mt-1 text-xs text-slate-500">Enter the product details below.</p>
+    </header>
+
+    @if (isLoading()) {
+      <p class="py-8 text-center text-sm text-slate-500" role="status">Loading product…</p>
+    } @else if (loadError()) {
+      <div class="py-6 text-center">
+        <p class="text-sm text-slate-600">Product details could not be loaded.</p>
+        <button
+          type="button"
+          class="mt-3 text-xs font-semibold text-blue-700 hover:text-blue-800"
+          (click)="loadProduct()"
+        >
+          Try again
+        </button>
+      </div>
+    } @else {
+      <form class="space-y-4" novalidate (submit)="saveProduct($event)">
+        <label class="field-label">
+          Product name
+          <input
+            class="form-input"
+            type="text"
+            [formField]="productForm.name"
+            placeholder="Enter product name"
+            autocomplete="off"
+          />
+          @if (hasSubmitted() && productForm.name().invalid()) {
+            <span class="field-error">Product name is required.</span>
+          }
+        </label>
+
+        <label class="field-label">
+          HSN code
+          <input
+            class="form-input"
+            type="text"
+            [formField]="productForm.hsn"
+            placeholder="Enter HSN code"
+            autocomplete="off"
+          />
+          @if (hasSubmitted() && productForm.hsn().invalid()) {
+            <span class="field-error">HSN code is required.</span>
+          }
+        </label>
+
+        <label class="field-label">
+          Part number
+          <input
+            class="form-input"
+            type="text"
+            [formField]="productForm.partNumber"
+            placeholder="Enter part number"
+            autocomplete="off"
+          />
+          @if (hasSubmitted() && productForm.partNumber().invalid()) {
+            <span class="field-error">Part number is required.</span>
+          }
+        </label>
+
+        <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
+          <a routerLink="/product" class="secondary-button">Cancel</a>
+          <button type="submit" class="primary-button" [disabled]="isSaving()">
+            <svg class="h-4 w-4" lucideSave aria-hidden="true"></svg>
+            {{ isSaving() ? 'Saving…' : isEdit ? 'Update product' : 'Save product' }}
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</section>

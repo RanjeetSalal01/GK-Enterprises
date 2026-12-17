@@ -1,37 +1,47 @@
 <section aria-label="Billing dashboard">
-  <a
-    class="primary-button inline-flex min-h-16 w-full items-center justify-center gap-3 rounded-2xl px-5 py-4 text-base font-semibold shadow-lg shadow-indigo-900/10 hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600"
-    routerLink="/create-bill"
-  >
-    <svg class="h-5 w-5" lucideFilePlus aria-hidden="true"></svg>
-    <span>Create New Bill</span>
-  </a>
+  <header class="flex shrink-0 items-center justify-between">
+    <a
+      class="group flex items-center gap-3"
+      routerLink="/home"
+      aria-label="Gurukripa Enterprises home"
+    >
+      <span
+        class="brand-mark h-10 w-10 group-focus-visible:ring-4 group-focus-visible:ring-indigo-100 group-hover:scale-105"
+      >
+        <span class="text-[10px] font-extrabold tracking-tight">GKE</span>
+        <span
+          class="absolute bottom-1 right-1 h-2 w-2 rounded-full border border-white bg-emerald-300"
+          aria-hidden="true"
+        ></span>
+      </span>
+      <span class="grid gap-0.5">
+        <strong class="text-sm font-semibold text-slate-900 sm:text-base"
+          >Gurukripa Enterprises</strong
+        >
+        <span class="text-xs font-medium tracking-wide text-indigo-600">SMART BILLING</span>
+      </span>
+    </a>
+    <!-- <a
+          class="grid h-10 w-10 place-items-center rounded-xl text-slate-500 transition-colors hover:bg-white hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          routerLink="/settings"
+          aria-label="Settings"
+        >
+          <svg class="h-5 w-5" lucideSettings aria-hidden="true"></svg>
+        </a> -->
+  </header>
 
   <div class="mt-4 grid grid-cols-3 gap-2 sm:mt-5 sm:gap-3" aria-label="Billing summary">
     @for (card of summaryCards; track card.label) {
       <article class="surface-card min-w-0 p-3 sm:p-4">
         <p class="truncate text-xs text-slate-500">{{ card.label }}</p>
-        <p class="mt-1 truncate text-sm font-semibold text-indigo-700 sm:text-base">{{ card.value }}</p>
+        <p class="mt-1 truncate text-sm font-semibold text-indigo-700 sm:text-base">
+          {{ card.value }}
+        </p>
       </article>
-    }@empty {
-      <p class="col-span-3 text-center text-sm text-slate-500 sm:text-base">No summary cards available.</p>
+    } @empty {
+      <p class="col-span-3 text-center text-sm text-slate-500 sm:text-base">
+        No summary cards available.
+      </p>
     }
   </div>
-
-  <section class="surface-card mt-4 overflow-hidden sm:mt-5" aria-labelledby="recent-bills-title">
-    <header class="flex min-h-12 items-center justify-between border-b border-slate-100 px-4">
-      <h1 id="recent-bills-title" class="section-title">Recent bills</h1>
-      <a class="text-xs font-medium text-indigo-700 hover:text-indigo-900" routerLink="/history">See all</a>
-    </header>
-
-    @for (bill of recentBills; track bill.number) {
-      <article class="flex items-center justify-between gap-3 px-4 py-4 transition-colors hover:bg-indigo-50/40">
-        <div class="min-w-0">
-          <h2 class="truncate text-xs font-medium text-slate-900 sm:text-sm">{{ bill.customer }}</h2>
-          <p class="mt-1 text-xs text-slate-500">{{ bill.number }} · {{ bill.date }}</p>
-        </div>
-        <p class="shrink-0 text-xs font-semibold text-slate-900 sm:text-sm">{{ bill.amount }}</p>
-      </article>
-    }
-  </section>
 </section>
