@@ -1,0 +1,293 @@
+@if (isLoading()) {
+  <p class="py-10 text-center text-sm text-slate-500" role="status">Loading invoice…</p>
+} @else if (loadError()) {
+  <div class="py-10 text-center">
+    <p class="text-sm font-medium text-slate-900">Invoice data could not be loaded</p>
+    <button
+      type="button"
+      class="mt-3 text-xs font-semibold text-blue-700 hover:text-blue-800"
+      (click)="load()"
+    >
+      Try again
+    </button>
+  </div>
+} @else {
+  <form class="space-y-5 pb-8" novalidate (submit)="save($event)">
+    <h1 class="page-title">{{ isEdit ? 'Edit invoice' : 'New invoice' }}</h1>
+
+    <!-- Invoice details -->
+    <section class="surface-card p-4 sm:p-5">
+      <h2 class="section-title">Invoice details</h2>
+
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <label class="field-label">
+          Invoice number
+          <input class="form-input bg-slate-50 text-slate-500" [formField]="invoiceForm.invoiceNumber" />
+          @if (error(invoiceForm.invoiceNumber); as message) {
+            <span class="field-error">{{ message }}</span>
+          }
+        </label>
+
+        <label class="field-label">
+          <span>Invoice date <span class="text-red-600">*</span></span>
+          <div class="date-field">
+            <input
+              class="form-input date-input"
+              type="date"
+              [formField]="invoiceForm.invoiceDate"
+              (click)="openDatePicker($event)"
+            />
+            <svg lucideCalendarDays class="date-icon" aria-hidden="true"></svg>
+          </div>
+          @if (error(invoiceForm.invoiceDate); as message) {
+            <span class="field-error">{{ message }}</span>
+          }
+        </label>
+
+        <label class="field-label">
+          <span>Buyer order no. <span class="text-red-600">*</span></span>
+          <input class="form-input" [formField]="invoiceForm.buyerOrderNo" placeholder="Enter buyer order number" />
+          @if (error(invoiceForm.buyerOrderNo); as message) {
+            <span class="field-error">{{ message }}</span>
+          }
+        </label>
+
+        <label class="field-label">
+          <span>Order date <span class="text-red-600">*</span></span>
+          <div class="date-field">
+            <input
+              class="form-input date-input"
+              type="date"
+              [formField]="invoiceForm.buyerOrderDate"
+              (click)="openDatePicker($event)"
+            />
+            <svg lucideCalendarDays class="date-icon" aria-hidden="true"></svg>
+          </div>
+          @if (error(invoiceForm.buyerOrderDate); as message) {
+            <span class="field-error">{{ message }}</span>
+          }
+        </label>
+
+        <label class="field-label">
+          E-Way bill no.
+          <input class="form-input" [formField]="invoiceForm.eWayBillNo" placeholder="Enter E-Way bill number (optional)" />
+        </label>
+
+        <label class="field-label">
+          <span>Transporter <span class="text-red-600">*</span></span>
+          <input class="form-input" [formField]="invoiceForm.transporter" placeholder="Enter transporter name" />
+          @if (error(invoiceForm.transporter); as message) {
+            <span class="field-error">{{ message }}</span>
+          }
+        </label>
+
+        <label class="field-label">
+          <span>Destination <span class="text-red-600">*</span></span>
+          <input class="form-input" [formField]="invoiceForm.destination" placeholder="Enter destination" />
+          @if (error(invoiceForm.destination); as message) {
+            <span class="field-error">{{ message }}</span>
+          }
+        </label>
+
+        <label class="field-label">
+          LR no.
+          <input class="form-input" [formField]="invoiceForm.lrNo" placeholder="Enter LR number (optional)" />
+        </label>
+      </div>
+    </section>
+
+    <!-- Buyer -->
+    <section class="surface-card p-4 sm:p-5">
+      <h2 class="section-title">Buyer</h2>
+
+      <div class="field-label mt-4">
+        <span>Buyer name <span class="text-red-600">*</span></span>
+        <ng-select
+          class="billing-select"
+          [items]="customers()"
+          bindLabel="name"
+          bindValue="_id"
+          [formField]="invoiceForm.customerId"
+          placeholder="Search or select buyer..."
+          notFoundText="No buyer found"
+        >
+          <ng-template ng-option-tmp let-item="item">
+            <p class="text-xs font-medium text-slate-800">{{ item.name }}</p>
+            <p class="text-xs text-slate-500">{{ item.phone }} · {{ item.state }}</p>
+          </ng-template>
+        </ng-select>
+        @if (error(invoiceForm.customerId); as message) {
+          <span class="field-error">{{ message }}</span>
+        }
+      </div>
+
+      @if (buyer(); as b) {
+        <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 rounded-xl bg-slate-50 p-3 text-xs sm:grid-cols-3">
+          <div><dt class="text-slate-500">Contact person</dt><dd class="font-medium text-slate-900">{{ b.contactPerson || '—' }}</dd></div>
+          <div><dt class="text-slate-500">Phone</dt><dd class="font-medium text-slate-900">{{ b.phone || '—' }}</dd></div>
+          <div><dt class="text-slate-500">State</dt><dd class="font-medium text-slate-900">{{ b.state || '—' }}</dd></div>
+          <div><dt class="text-slate-500">GSTIN</dt><dd class="font-medium text-slate-900">{{ b.gstin || '—' }}</dd></div>
+          <div><dt class="text-slate-500">PAN</dt><dd class="font-medium text-slate-900">{{ b.pan || '—' }}</dd></div>
+          <div class="col-span-2 sm:col-span-3"><dt class="text-slate-500">Address</dt><dd class="font-medium text-slate-900">{{ b.address || '—' }}</dd></div>
+        </dl>
+
+        @if (buyerError(); as message) {
+          <p class="field-error mt-2">
+            {{ message }}
+            <a [routerLink]="['/customer/edit', b._id]" class="font-semibold underline">Fix it in Customer</a>
+          </p>
+        }
+      }
+    </section>
+
+    <!-- Products -->
+    <section class="surface-card p-4 sm:p-5">
+      <h2 class="section-title">Products</h2>
+
+      <div class="mt-3 space-y-3">
+        @for (item of model().items; track $index; let i = $index) {
+          @let product = productOf(item);
+
+          <article class="rounded-xl border border-slate-200 bg-slate-50/50 p-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-semibold text-slate-700">Item {{ i + 1 }}</h3>
+              @if (model().items.length > 1) {
+                <button
+                  type="button"
+                  class="text-xs font-medium text-red-600 hover:text-red-800"
+                  (click)="removeItem(i)"
+                >
+                  Remove
+                </button>
+              }
+            </div>
+
+            <div class="field-label mt-3">
+              <span>Particulars <span class="text-red-600">*</span></span>
+              <ng-select
+                class="billing-select"
+                [items]="products()"
+                bindLabel="name"
+                bindValue="_id"
+                [formField]="invoiceForm.items[i].productId"
+                placeholder="Search product..."
+                notFoundText="No product found"
+              >
+                <ng-template ng-option-tmp let-p="item">
+                  <p class="text-xs font-medium text-slate-800">{{ p.name }}</p>
+                  <p class="text-xs text-slate-500">HSN: {{ p.hsn }}</p>
+                </ng-template>
+              </ng-select>
+              @if (error(invoiceForm.items[i].productId); as message) {
+                <span class="field-error">{{ message }}</span>
+              }
+              @if (product) {
+                <p class="mt-1 text-xs text-slate-500">
+                  HSN/SAC: <span class="font-medium text-slate-700">{{ product.hsn || '—' }}</span>
+                  · Part no.: <span class="font-medium text-slate-700">{{ product.partNumber || '—' }}</span>
+                </p>
+              }
+            </div>
+
+            <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <label class="field-label">
+                <span>Qty <span class="text-red-600">*</span></span>
+                <input class="form-input" type="number" step="any" [formField]="invoiceForm.items[i].quantity" />
+                @if (error(invoiceForm.items[i].quantity); as message) {
+                  <span class="field-error">{{ message }}</span>
+                }
+              </label>
+
+              <label class="field-label">
+                <span>Unit <span class="text-red-600">*</span></span>
+                <select class="form-input" [formField]="invoiceForm.items[i].unit">
+                  <option value="" disabled>Select unit</option>
+                  @for (unit of units; track unit) {
+                    <option [value]="unit">{{ unit }}</option>
+                  }
+                </select>
+                @if (error(invoiceForm.items[i].unit); as message) {
+                  <span class="field-error">{{ message }}</span>
+                }
+              </label>
+
+              <label class="field-label">
+                <span>Rate (₹) <span class="text-red-600">*</span></span>
+                <input class="form-input" type="number" step="any" [formField]="invoiceForm.items[i].rate" />
+                @if (error(invoiceForm.items[i].rate); as message) {
+                  <span class="field-error">{{ message }}</span>
+                }
+              </label>
+
+              <label class="field-label">
+                <span>GST % <span class="text-red-600">*</span></span>
+                <input class="form-input" type="number" step="any" [formField]="invoiceForm.items[i].gst" />
+                @if (error(invoiceForm.items[i].gst); as message) {
+                  <span class="field-error">{{ message }}</span>
+                }
+              </label>
+            </div>
+
+            <p class="mt-3 text-right text-xs text-slate-600">
+              Amount: <strong class="text-slate-900">{{ amount(item) | currency: 'INR' }}</strong>
+            </p>
+          </article>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="mt-3 min-h-10 w-full rounded-lg border border-indigo-100 bg-white text-sm font-medium text-indigo-700 shadow-sm transition-colors hover:bg-indigo-50"
+        (click)="addItem()"
+      >
+        <svg class="mr-1 inline h-4 w-4" lucidePlus aria-hidden="true"></svg>
+        Add product
+      </button>
+    </section>
+
+    <!-- Charges -->
+    <section class="surface-card p-4 sm:p-5">
+      <h2 class="section-title">Charges</h2>
+
+      <label class="field-label mt-4">
+        Courier charges (₹)
+        <input class="form-input" type="number" step="any" [formField]="invoiceForm.courierCharges" placeholder="Optional" />
+        @if (error(invoiceForm.courierCharges); as message) {
+          <span class="field-error">{{ message }}</span>
+        }
+      </label>
+
+      <div class="mt-4 flex justify-between text-xs text-slate-500">
+        <span>Items subtotal</span>
+        <strong class="text-slate-900">{{ subtotal() | currency: 'INR' }}</strong>
+      </div>
+      <p class="mt-2 text-xs text-slate-500">
+        GST (IGST or CGST + SGST) and the final total are calculated when the invoice is generated.
+      </p>
+    </section>
+
+    <!-- Notes -->
+    @if (model().notes.length) {
+      <section class="surface-card p-4 sm:p-5">
+        <h2 class="section-title">Notes</h2>
+
+        <div class="mt-3 space-y-2">
+          @for (note of model().notes; track $index; let i = $index) {
+            <label class="flex items-start gap-2 text-xs leading-5 text-slate-700">
+              <input class="mt-1 accent-blue-700" type="checkbox" [formField]="invoiceForm.notes[i].enabled" />
+              <span>{{ note.text }}</span>
+            </label>
+          }
+        </div>
+      </section>
+    }
+
+    <div class="flex justify-end gap-2 border-t border-slate-200 pt-4">
+      <a routerLink="/invoice" class="secondary-button">Cancel</a>
+      <button type="submit" class="primary-button" [disabled]="isSaving()">
+        <svg class="h-4 w-4" lucideSave aria-hidden="true"></svg>
+        {{ isSaving() ? 'Saving…' : isEdit ? 'Update invoice' : 'Generate invoice' }}
+      </button>
+    </div>
+  </form>
+}

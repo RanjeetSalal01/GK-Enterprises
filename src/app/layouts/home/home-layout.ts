@@ -30,8 +30,8 @@ export class HomeLayout {
       icon: LucideHouse,
     },
     {
-      label: 'Billing',
-      route: '/create-bill',
+      label: 'Invoice',
+      route: '/invoice',
       icon: LucideFilePlus,
     },
     {

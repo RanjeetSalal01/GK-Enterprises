@@ -11,8 +11,16 @@ export class Api {
     return this.http.get<T>(url);
   }
 
+  getWithHeaders<T>(url: string, headers: any) {
+    return this.http.get<T>(url, headers);
+  }
+
   post<T>(url: string, body: unknown) {
     return this.http.post<T>(url, body);
+  }
+
+  postWithHeaders<T>(url: string, body: unknown, headers: any) {
+    return this.http.post<T>(url, body, headers);
   }
 
   put<T>(url: string, body: unknown) {

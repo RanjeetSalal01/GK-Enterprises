@@ -16,9 +16,9 @@ export const routes: Routes = [
         loadComponent: () => import('./features/home/home').then((m) => m.Home),
       },
       {
-        path: 'create-bill',
-        loadComponent: () =>
-          import('./features/billing/create-bill/create-bill').then((m) => m.CreateBill),
+        path: 'invoice',
+        loadChildren: () =>
+          import('./features/invoice/invoice.routes').then((m) => m.billingRoutes),
       },
       {
         path: 'product',

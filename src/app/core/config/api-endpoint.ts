@@ -11,10 +11,13 @@ export class ApiEndpoint {
     getInfo: 'home/info',
   };
 
-  bills = {
-    getBills: 'bills/getBills',
-    getById: 'bills/getById',
-    create: 'bills/create',
+  invoice = {
+    getInvoices: 'invoice/getInvoices',
+    getInvoiceById: 'invoice/getInvoiceById',
+    createAndUpdateInvoice: 'invoice/createAndUpdateInvoice',
+    deleteInvoice: 'invoice/deleteInvoice',
+    generateInvoicePdf: 'invoice/generateInvoicePdf',
+    downloadInvoicePdf: 'invoice/downloadInvoicePdf',
   };
 
   company = {

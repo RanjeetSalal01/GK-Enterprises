@@ -31,7 +31,7 @@ export class ProductForm {
   productForm = form(this.model, (path) => {
     required(path.name);
     required(path.hsn);
-    required(path.partNumber);
+    // required(path.partNumber);
   });
 
   isLoading = signal(false);

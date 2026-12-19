@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiBaseUrl: 'https://your-production-server.com/api',
+  apiBaseUrl: 'https://gk-enterprises-server.onrender.com/api',
 };

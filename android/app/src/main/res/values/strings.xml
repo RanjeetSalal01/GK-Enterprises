@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GKE Smart Billing</string>
+    <string name="title_activity_main">GKE Smart Billing</string>
+    <string name="package_name">com.GKE.billing</string>
+    <string name="custom_url_scheme">com.GKE.billing</string>
+</resources>
