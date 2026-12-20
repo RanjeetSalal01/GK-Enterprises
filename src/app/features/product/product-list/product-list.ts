@@ -5,6 +5,8 @@ import { LucideEdit, LucidePackage, LucidePlus, LucideSearch, LucideTrash2 } fro
 import { toast } from 'ngx-sonner';
 import { ApiEndpoint } from '../../../core/config/api-endpoint';
 import { Api } from '../../../core/services/api';
+import { SkeletonList } from '../../../shared/components/skeleton/skeleton-list/skeleton-list';
+import { Spinner } from '../../../shared/components/spinner/spinner';
 
 interface Product {
   _id: string;
@@ -14,7 +16,7 @@ interface Product {
 }
 
 @Component({
-  imports: [RouterLink, LucideEdit, LucidePackage, LucidePlus, LucideSearch, LucideTrash2],
+  imports: [RouterLink, LucideEdit, Spinner, LucidePackage, LucidePlus, LucideSearch, SkeletonList],
   selector: 'app-product-list',
   templateUrl: './product-list.html',
 })
@@ -32,6 +34,7 @@ export class ProductList implements OnDestroy {
   products = signal<Product[]>([]);
   search = signal('');
   isLoading = signal(false);
+  loaded = signal(false);
   loadError = signal(false);
 
   constructor() {
@@ -78,7 +81,12 @@ export class ProductList implements OnDestroy {
 
     this.request = this.api
       .get<{ data: Product[] }>(url)
-      .pipe(finalize(() => this.isLoading.set(false)))
+      .pipe(
+        finalize(() => {
+          this.isLoading.set(false);
+          this.loaded.set(true);
+        }),
+      )
       .subscribe({
         next: ({ data }) => {
           if (!Array.isArray(data))
@@ -98,21 +106,5 @@ export class ProductList implements OnDestroy {
 
   protected editProduct(product: Product): void {
     this.router.navigate(['/product/edit', product._id]);
-  }
-
-  protected removeProduct(product: Product): void {
-    if (!confirm(`Delete "${product.name}"?`)) return;
-
-    const url =
-      `${this.endpoint.baseUrl}/${this.endpoint.product.deleteProduct}` +
-      `?id=${encodeURIComponent(product._id)}`;
-
-    this.api.delete(url).subscribe({
-      next: () => {
-        this.products.update((list) => list.filter((p) => p._id !== product._id));
-        toast.success('Product deleted.');
-      },
-      error: () => toast.error('Unable to delete product. Please try again.'),
-    });
   }
 }

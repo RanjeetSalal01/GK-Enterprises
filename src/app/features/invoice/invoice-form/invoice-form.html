@@ -1,5 +1,5 @@
 @if (isLoading()) {
-  <p class="py-10 text-center text-sm text-slate-500" role="status">Loading invoice…</p>
+  <app-skeleton-form [title]="isEdit ? 'Edit invoice' : 'New invoice'" />
 } @else if (loadError()) {
   <div class="py-10 text-center">
     <p class="text-sm font-medium text-slate-900">Invoice data could not be loaded</p>

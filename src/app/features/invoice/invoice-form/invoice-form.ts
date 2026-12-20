@@ -8,6 +8,7 @@ import { toast } from 'ngx-sonner';
 import { finalize, forkJoin, of } from 'rxjs';
 import { ApiEndpoint } from '../../../core/config/api-endpoint';
 import { Api } from '../../../core/services/api';
+import { SkeletonForm } from '../../../shared/components/skeleton/skeleton-form/skeleton-form';
 
 interface Customer {
   _id: string;
@@ -103,6 +104,7 @@ const addMissing = <T extends { _id: string }>(list: T[], extra: T[]) => [
     LucideCalendarDays,
     LucidePlus,
     LucideSave,
+    SkeletonForm
   ],
   templateUrl: './invoice-form.html',
 })

@@ -5,6 +5,8 @@ import { LucideEdit, LucidePlus, LucideSearch, LucideTrash2 } from '@lucide/angu
 import { toast } from 'ngx-sonner';
 import { ApiEndpoint } from '../../../core/config/api-endpoint';
 import { Api } from '../../../core/services/api';
+import { SkeletonList } from '../../../shared/components/skeleton/skeleton-list/skeleton-list';
+import { Spinner } from '../../../shared/components/spinner/spinner';
 
 interface Customer {
   _id: number | string;
@@ -19,7 +21,7 @@ interface Customer {
 }
 
 @Component({
-  imports: [RouterLink, LucideEdit, LucidePlus, LucideSearch, LucideTrash2],
+  imports: [RouterLink, LucideEdit, LucidePlus, LucideSearch, SkeletonList, Spinner],
   selector: 'app-customer-list',
   templateUrl: './customer-list.html',
 })
@@ -37,6 +39,7 @@ export class CustomerList implements OnDestroy {
   customers = signal<Customer[]>([]);
   search = signal('');
   isLoading = signal(false);
+  loaded = signal(false);
   loadError = signal(false);
 
   constructor() {
@@ -82,7 +85,12 @@ export class CustomerList implements OnDestroy {
 
     this.request = this.api
       .get<{ data: Customer[] }>(url)
-      .pipe(finalize(() => this.isLoading.set(false)))
+      .pipe(
+        finalize(() => {
+          this.isLoading.set(false);
+          this.loaded.set(true);
+        }),
+      )
       .subscribe({
         next: ({ data }) => {
           this.customers.update((list) => [...list, ...data]);
@@ -98,21 +106,5 @@ export class CustomerList implements OnDestroy {
 
   editCustomer(customer: Customer): void {
     this.router.navigate(['/customer/edit', customer._id], { state: { customer } });
-  }
-
-  removeCustomer(customer: Customer): void {
-    if (!confirm(`Delete "${customer.name}"?`)) return;
-
-    const url =
-      `${this.endpoint.baseUrl}/${this.endpoint.customer.deleteCustomer}` +
-      `?id=${encodeURIComponent(String(customer._id))}`;
-
-    this.api.delete(url).subscribe({
-      next: () => {
-        this.customers.update((list) => list.filter((c) => c._id !== customer._id));
-        toast.success('Customer deleted.');
-      },
-      error: () => toast.error('Unable to delete customer. Please try again.'),
-    });
   }
 }

@@ -18,6 +18,9 @@ import { toast } from 'ngx-sonner';
 import { Subscription, finalize } from 'rxjs';
 import { ApiEndpoint } from '../../../core/config/api-endpoint';
 import { Api } from '../../../core/services/api';
+import { SkeletonList } from '../../../shared/components/skeleton/skeleton-list/skeleton-list';
+import { Confirm } from '../../../core/services/confirm';
+import { Spinner } from '../../../shared/components/spinner/spinner';
 
 interface Invoice {
   _id: string;
@@ -38,12 +41,15 @@ interface Invoice {
     LucidePlus,
     LucideSearch,
     LucideTrash2,
+    SkeletonList,
+    Spinner
   ],
   selector: 'app-invoice-list',
   templateUrl: './invoice-list.html',
 })
 export class InvoiceList implements OnDestroy {
   api = inject(Api);
+  confirm = inject(Confirm);
   endpoint = inject(ApiEndpoint);
   router = inject(Router);
 
@@ -56,6 +62,7 @@ export class InvoiceList implements OnDestroy {
   invoices = signal<Invoice[]>([]);
   search = signal('');
   isLoading = signal(false);
+  loaded = signal(false);
   loadError = signal(false);
   actionBusy = signal(false);
   actionStatus = signal<string | null>(null);
@@ -105,7 +112,12 @@ export class InvoiceList implements OnDestroy {
 
     this.request = this.api
       .get<{ data: Invoice[] }>(url)
-      .pipe(finalize(() => this.isLoading.set(false)))
+      .pipe(
+        finalize(() => {
+          this.isLoading.set(false);
+          this.loaded.set(true);
+        }),
+      )
       .subscribe({
         next: ({ data }) => {
           this.invoices.update((list) => [...list, ...data]);
@@ -127,10 +139,13 @@ export class InvoiceList implements OnDestroy {
     this.actionType.set('generate');
     this.actionStatus.set(`Generating PDF for ${invoice.invoiceNumber}…`);
     const url = `${this.endpoint.baseUrl}/${this.endpoint.invoice.generateInvoicePdf}/${invoice._id}`;
-    this.api.post(url, {}).pipe(finalize(() => this.clearAction())).subscribe({
-      next: () => toast.success(`PDF generated for ${invoice.invoiceNumber}.`),
-      error: () => toast.error('Unable to generate the invoice PDF. Please try again.'),
-    });
+    this.api
+      .post(url, {})
+      .pipe(finalize(() => this.clearAction()))
+      .subscribe({
+        next: () => toast.success(`PDF generated for ${invoice.invoiceNumber}.`),
+        error: () => toast.error('Unable to generate the invoice PDF. Please try again.'),
+      });
   }
 
   editInvoice(invoice: Invoice): void {
@@ -221,12 +236,16 @@ export class InvoiceList implements OnDestroy {
     this.actionType.set(null);
   }
 
-  removeInvoice(invoice: Invoice): void {
-    if (!confirm(`Delete invoice "${invoice.invoiceNumber}"?`)) return;
+  async removeInvoice(invoice: Invoice) {
+    const ok = await this.confirm.ask({
+      title: 'Delete invoice',
+      message: `Delete invoice ${invoice.invoiceNumber}? This cannot be undone.`,
+      confirmText: 'Delete',
+      danger: true,
+    });
+    if (!ok) return;
 
-    const url =
-      `${this.endpoint.baseUrl}/${this.endpoint.invoice.deleteInvoice}` +
-      `?id=${encodeURIComponent(invoice._id)}`;
+    const url = `${this.endpoint.baseUrl}/${this.endpoint.invoice.deleteInvoice}/${invoice._id}`;
 
     this.api.delete(url).subscribe({
       next: () => {

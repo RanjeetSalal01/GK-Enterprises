@@ -1,249 +1,308 @@
-<section
-  class="mx-auto flex h-[calc(100dvh_-_6rem)] min-h-0 w-full max-w-4xl flex-col lg:h-[calc(100dvh_-_5rem)]"
-  aria-labelledby="invoices-heading"
->
-  <header class="mb-4 flex shrink-0 items-center justify-between gap-3 sm:gap-4">
-    <div class="min-w-0">
-      <h1 id="invoices-heading" class="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">
-        Invoices
-      </h1>
-      <p class="mt-1 text-[11px] text-slate-500 sm:text-xs">View and manage your invoices</p>
-    </div>
-
-    <a
-      routerLink="/invoice/new"
-      class="primary-button min-h-10 shrink-0 rounded-xl bg-blue-700 px-3 text-[11px] hover:bg-blue-800 sm:px-4 sm:text-xs"
-    >
-      <svg class="h-4 w-4 shrink-0" lucidePlus aria-hidden="true"></svg>
-      <span>New invoice</span>
-    </a>
-  </header>
-
-  <label class="relative mb-3 block shrink-0">
-    <span class="sr-only">Search invoices by invoice number</span>
-    <svg
-      class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-      lucideSearch
-      aria-hidden="true"
-    ></svg>
-    <input
-      type="search"
-      name="invoiceSearch"
-      (input)="onSearchInput($event)"
-      placeholder="Search invoice number"
-      class="box-border min-h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-xs text-slate-900 shadow-sm shadow-slate-900/5 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-    />
-  </label>
-
-  @if (actionStatus(); as status) {
-    <p
-      class="mb-3 flex shrink-0 items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs font-medium text-blue-800"
-      role="status"
-      aria-live="polite"
-    >
-      <svg class="h-4 w-4 animate-spin" lucideLoaderCircle aria-hidden="true"></svg>
-      {{ status }}
-    </p>
-  }
-
-  <div
-    #list
-    (scroll)="onScroll(list)"
-    class="min-h-0 flex-1 overflow-auto overscroll-contain rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/5"
+@if (!loaded()) {
+  <app-skeleton-list [title]="'Invoices'" [subtitle]="'View and manage your invoices'" />
+} @else {
+  <section
+    class="mx-auto flex h-[calc(100dvh_-_6rem)] min-h-0 w-full max-w-4xl flex-col lg:h-[calc(100dvh_-_5rem)]"
+    aria-labelledby="invoices-heading"
   >
-    @if (invoices().length) {
-      <ul class="space-y-3 p-3 md:hidden">
-        @for (invoice of invoices(); track invoice._id) {
-          <li class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm shadow-slate-900/5">
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0">
-                <p class="break-words text-sm font-semibold text-slate-900">
-                  {{ invoice.customer?.name ?? '—' }}
-                </p>
-                <p class="mt-1.5 inline-flex max-w-full rounded-md bg-blue-50 px-2 py-1 text-[11px] font-medium text-blue-800">
-                  <span class="truncate">{{ invoice.invoiceNumber }}</span>
-                </p>
-              </div>
-              <time class="shrink-0 pt-0.5 text-[11px] text-slate-500">
-                {{ invoice.invoiceDate | date: 'dd MMM yyyy' : 'UTC' }}
-              </time>
-            </div>
-            <div class="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5">
-              <button
-                type="button"
-                class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 text-[11px] font-semibold text-blue-700 transition hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-wait disabled:opacity-60"
-                [disabled]="actionBusy()"
-                [attr.aria-label]="(actionInvoiceId() === invoice._id && actionType() === 'generate' ? 'Generating PDF for invoice ' : 'Prepare PDF for invoice ') + invoice.invoiceNumber"
-                [attr.title]="actionInvoiceId() === invoice._id && actionType() === 'generate' ? 'Generating PDF' : 'Prepare PDF'"
-                (click)="generatePdf(invoice)"
-              >
-                @if (actionInvoiceId() === invoice._id && actionType() === 'generate') {
-                  <svg class="h-4 w-4 animate-spin" lucideLoaderCircle aria-hidden="true"></svg>
-                  <span>Generating…</span>
-                } @else {
-                  <svg class="h-4 w-4" lucideFileDown aria-hidden="true"></svg>
-                  <span>Prepare PDF</span>
-                }
-              </button>
-              <button
-                type="button"
-                class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 disabled:cursor-wait disabled:opacity-60"
-                [disabled]="actionBusy()"
-                [attr.aria-label]="(actionInvoiceId() === invoice._id && actionType() === 'download' ? 'Downloading invoice ' : 'Download invoice ') + invoice.invoiceNumber"
-                [attr.title]="actionInvoiceId() === invoice._id && actionType() === 'download' ? 'Downloading invoice' : 'Download invoice'"
-                (click)="downloadPdf(invoice)"
-              >
-                @if (actionInvoiceId() === invoice._id && actionType() === 'download') {
-                  <svg class="h-4 w-4 animate-spin" lucideLoaderCircle aria-hidden="true"></svg>
-                  <span>Downloading…</span>
-                } @else {
-                  <svg class="h-4 w-4" lucideDownload aria-hidden="true"></svg>
-                  <span>Download</span>
-                }
-              </button>
-              <button
-                type="button"
-                class="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-slate-600 transition hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
-                [attr.aria-label]="'Edit invoice ' + invoice.invoiceNumber"
-                title="Edit invoice"
-                (click)="editInvoice(invoice)"
-              >
-                <svg class="h-4 w-4" lucideEdit aria-hidden="true"></svg>
-              </button>
-              <button
-                type="button"
-                class="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-slate-600 transition hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
-                [attr.aria-label]="'Delete invoice ' + invoice.invoiceNumber"
-                title="Delete invoice"
-                (click)="removeInvoice(invoice)"
-              >
-                <svg class="h-4 w-4" lucideTrash2 aria-hidden="true"></svg>
-              </button>
-            </div>
-          </li>
-        }
-      </ul>
+    <header class="mb-4 flex shrink-0 items-center justify-between gap-3 sm:gap-4">
+      <div class="min-w-0">
+        <h1
+          id="invoices-heading"
+          class="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl"
+        >
+          Invoices
+        </h1>
+        <p class="mt-1 text-[11px] text-slate-500 sm:text-xs">View and manage your invoices</p>
+      </div>
 
-      <table class="hidden w-full table-fixed text-left md:table">
-        <thead class="sticky top-0 z-10 bg-slate-50 text-[10px] font-semibold uppercase tracking-wide text-slate-500 sm:text-[11px]">
-          <tr>
-            <th scope="col" class="w-[28%] px-3 py-3 sm:px-4">Customer</th>
-            <th scope="col" class="w-[24%] px-3 py-3 sm:px-4">Invoice no.</th>
-            <th scope="col" class="w-[18%] px-3 py-3 sm:px-4">Date</th>
-            <th scope="col" class="w-[30%] px-2 py-3 text-right sm:px-4">Actions</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
+      <a
+        routerLink="/invoice/new"
+        class="primary-button min-h-10 shrink-0 rounded-xl bg-blue-700 px-3 text-[11px] hover:bg-blue-800 sm:px-4 sm:text-xs"
+      >
+        <svg class="h-4 w-4 shrink-0" lucidePlus aria-hidden="true"></svg>
+        <span>New invoice</span>
+      </a>
+    </header>
+
+    <label class="relative mb-3 block shrink-0">
+      <span class="sr-only">Search invoices by invoice number</span>
+      <svg
+        class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+        lucideSearch
+        aria-hidden="true"
+      ></svg>
+      <input
+        type="search"
+        name="invoiceSearch"
+        (input)="onSearchInput($event)"
+        placeholder="Search invoice number"
+        class="box-border min-h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-xs text-slate-900 shadow-sm shadow-slate-900/5 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      />
+    </label>
+
+    @if (actionStatus(); as status) {
+      <p
+        class="mb-3 flex shrink-0 items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs font-medium text-blue-800"
+        role="status"
+        aria-live="polite"
+      >
+        <svg class="h-4 w-4 animate-spin" lucideLoaderCircle aria-hidden="true"></svg>
+        {{ status }}
+      </p>
+    }
+
+    <div
+      #list
+      (scroll)="onScroll(list)"
+      class="min-h-0 flex-1 overflow-auto overscroll-contain rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/5"
+    >
+      @if (invoices().length) {
+        <ul class="space-y-3 p-3 md:hidden">
           @for (invoice of invoices(); track invoice._id) {
-            <tr class="transition-colors hover:bg-slate-50/70">
-              <td class="truncate px-3 py-3.5 font-medium text-slate-900 sm:px-4">
-                {{ invoice.customer?.name ?? '—' }}
-              </td>
-              <td class="truncate px-3 py-3.5 sm:px-4">
-                <span class="inline-flex max-w-full rounded-md bg-blue-50 px-2 py-1 font-medium text-blue-800">
-                  {{ invoice.invoiceNumber }}
-                </span>
-              </td>
-              <td class="truncate px-3 py-3.5 text-slate-600 sm:px-4">
-                {{ invoice.invoiceDate | date: 'dd MMM yyyy' : 'UTC' }}
-              </td>
-              <td class="px-2 py-2 sm:px-4">
-                <div class="flex items-center justify-end gap-1">
-                  <button
-                    type="button"
-                    class="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-slate-600 transition hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-wait disabled:opacity-60"
-                    [disabled]="actionBusy()"
-                    [attr.aria-label]="(actionInvoiceId() === invoice._id && actionType() === 'generate' ? 'Generating PDF for invoice ' : 'Prepare PDF for invoice ') + invoice.invoiceNumber"
-                    [attr.title]="actionInvoiceId() === invoice._id && actionType() === 'generate' ? 'Generating PDF' : 'Prepare PDF'"
-                    (click)="generatePdf(invoice)"
+            <li
+              class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm shadow-slate-900/5"
+            >
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="break-words text-sm font-semibold text-slate-900">
+                    {{ invoice.customer?.name ?? '—' }}
+                  </p>
+                  <p
+                    class="mt-1.5 inline-flex max-w-full rounded-md bg-blue-50 px-2 py-1 text-[11px] font-medium text-blue-800"
                   >
-                    @if (actionInvoiceId() === invoice._id && actionType() === 'generate') {
-                      <svg class="h-4 w-4 animate-spin" lucideLoaderCircle aria-hidden="true"></svg>
-                    } @else {
-                      <svg class="h-4 w-4" lucideFileDown aria-hidden="true"></svg>
-                    }
-                  </button>
-                  <button
-                    type="button"
-                    class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 disabled:cursor-wait disabled:opacity-60"
-                    [disabled]="actionBusy()"
-                    [attr.aria-label]="(actionInvoiceId() === invoice._id && actionType() === 'download' ? 'Downloading invoice ' : 'Download invoice ') + invoice.invoiceNumber"
-                    [attr.title]="actionInvoiceId() === invoice._id && actionType() === 'download' ? 'Downloading invoice' : 'Download invoice'"
-                    (click)="downloadPdf(invoice)"
-                  >
-                    @if (actionInvoiceId() === invoice._id && actionType() === 'download') {
-                      <svg class="h-4 w-4 animate-spin" lucideLoaderCircle aria-hidden="true"></svg>
-                    } @else {
-                      <svg class="h-4 w-4" lucideDownload aria-hidden="true"></svg>
-                    }
-                    <span>{{ actionInvoiceId() === invoice._id && actionType() === 'download' ? 'Downloading…' : 'Download' }}</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-slate-600 transition hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
-                    [attr.aria-label]="'Edit invoice ' + invoice.invoiceNumber"
-                    title="Edit invoice"
-                    (click)="editInvoice(invoice)"
-                  >
-                    <svg class="h-4 w-4" lucideEdit aria-hidden="true"></svg>
-                  </button>
-                  <button
-                    type="button"
-                    class="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-slate-600 transition hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
-                    [attr.aria-label]="'Delete invoice ' + invoice.invoiceNumber"
-                    title="Delete invoice"
-                    (click)="removeInvoice(invoice)"
-                  >
-                    <svg class="h-4 w-4" lucideTrash2 aria-hidden="true"></svg>
-                  </button>
+                    <span class="truncate">{{ invoice.invoiceNumber }}</span>
+                  </p>
                 </div>
-              </td>
-            </tr>
+                <time class="shrink-0 pt-0.5 text-[11px] text-slate-500">
+                  {{ invoice.invoiceDate | date: 'dd MMM yyyy' : 'UTC' }}
+                </time>
+              </div>
+              <div
+                class="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5"
+              >
+                <button
+                  type="button"
+                  class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 text-[11px] font-semibold text-blue-700 transition hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-wait disabled:opacity-60"
+                  [disabled]="actionBusy()"
+                  [attr.aria-label]="
+                    (actionInvoiceId() === invoice._id && actionType() === 'generate'
+                      ? 'Generating PDF for invoice '
+                      : 'Prepare PDF for invoice ') + invoice.invoiceNumber
+                  "
+                  [attr.title]="
+                    actionInvoiceId() === invoice._id && actionType() === 'generate'
+                      ? 'Generating PDF'
+                      : 'Prepare PDF'
+                  "
+                  (click)="generatePdf(invoice)"
+                >
+                  @if (actionInvoiceId() === invoice._id && actionType() === 'generate') {
+                    <svg class="h-4 w-4 animate-spin" lucideLoaderCircle aria-hidden="true"></svg>
+                    <span>Generating…</span>
+                  } @else {
+                    <svg class="h-4 w-4" lucideFileDown aria-hidden="true"></svg>
+                    <span>Prepare PDF</span>
+                  }
+                </button>
+                <button
+                  type="button"
+                  class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 disabled:cursor-wait disabled:opacity-60"
+                  [disabled]="actionBusy()"
+                  [attr.aria-label]="
+                    (actionInvoiceId() === invoice._id && actionType() === 'download'
+                      ? 'Downloading invoice '
+                      : 'Download invoice ') + invoice.invoiceNumber
+                  "
+                  [attr.title]="
+                    actionInvoiceId() === invoice._id && actionType() === 'download'
+                      ? 'Downloading invoice'
+                      : 'Download invoice'
+                  "
+                  (click)="downloadPdf(invoice)"
+                >
+                  @if (actionInvoiceId() === invoice._id && actionType() === 'download') {
+                    <svg class="h-4 w-4 animate-spin" lucideLoaderCircle aria-hidden="true"></svg>
+                    <span>Downloading…</span>
+                  } @else {
+                    <svg class="h-4 w-4" lucideDownload aria-hidden="true"></svg>
+                    <span>Download</span>
+                  }
+                </button>
+                <button
+                  type="button"
+                  class="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-slate-600 transition hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+                  [attr.aria-label]="'Edit invoice ' + invoice.invoiceNumber"
+                  title="Edit invoice"
+                  (click)="editInvoice(invoice)"
+                >
+                  <svg class="h-4 w-4" lucideEdit aria-hidden="true"></svg>
+                </button>
+                <button
+                  type="button"
+                  class="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-slate-600 transition hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+                  [attr.aria-label]="'Delete invoice ' + invoice.invoiceNumber"
+                  title="Delete invoice"
+                  (click)="removeInvoice(invoice)"
+                >
+                  <svg class="h-4 w-4" lucideTrash2 aria-hidden="true"></svg>
+                </button>
+              </div>
+            </li>
           }
-        </tbody>
-      </table>
+        </ul>
 
-      @if (isLoading()) {
-        <p class="border-t border-slate-200 px-4 py-3 text-center text-xs text-slate-500" role="status">
-          Loading more invoices…
-        </p>
+        <table class="hidden w-full table-fixed text-left md:table">
+          <thead
+            class="sticky top-0 z-10 bg-slate-50 text-[10px] font-semibold uppercase tracking-wide text-slate-500 sm:text-[11px]"
+          >
+            <tr>
+              <th scope="col" class="w-[28%] px-3 py-3 sm:px-4">Customer</th>
+              <th scope="col" class="w-[24%] px-3 py-3 sm:px-4">Invoice no.</th>
+              <th scope="col" class="w-[18%] px-3 py-3 sm:px-4">Date</th>
+              <th scope="col" class="w-[30%] px-2 py-3 text-right sm:px-4">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
+            @for (invoice of invoices(); track invoice._id) {
+              <tr class="transition-colors hover:bg-slate-50/70">
+                <td class="truncate px-3 py-3.5 font-medium text-slate-900 sm:px-4">
+                  {{ invoice.customer?.name ?? '—' }}
+                </td>
+                <td class="truncate px-3 py-3.5 sm:px-4">
+                  <span
+                    class="inline-flex max-w-full rounded-md bg-blue-50 px-2 py-1 font-medium text-blue-800"
+                  >
+                    {{ invoice.invoiceNumber }}
+                  </span>
+                </td>
+                <td class="truncate px-3 py-3.5 text-slate-600 sm:px-4">
+                  {{ invoice.invoiceDate | date: 'dd MMM yyyy' : 'UTC' }}
+                </td>
+                <td class="px-2 py-2 sm:px-4">
+                  <div class="flex items-center justify-end gap-1">
+                    <button
+                      type="button"
+                      class="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-slate-600 transition hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-wait disabled:opacity-60"
+                      [disabled]="actionBusy()"
+                      [attr.aria-label]="
+                        (actionInvoiceId() === invoice._id && actionType() === 'generate'
+                          ? 'Generating PDF for invoice '
+                          : 'Prepare PDF for invoice ') + invoice.invoiceNumber
+                      "
+                      [attr.title]="
+                        actionInvoiceId() === invoice._id && actionType() === 'generate'
+                          ? 'Generating PDF'
+                          : 'Prepare PDF'
+                      "
+                      (click)="generatePdf(invoice)"
+                    >
+                      @if (actionInvoiceId() === invoice._id && actionType() === 'generate') {
+                        <svg
+                          class="h-4 w-4 animate-spin"
+                          lucideLoaderCircle
+                          aria-hidden="true"
+                        ></svg>
+                      } @else {
+                        <svg class="h-4 w-4" lucideFileDown aria-hidden="true"></svg>
+                      }
+                    </button>
+                    <button
+                      type="button"
+                      class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 disabled:cursor-wait disabled:opacity-60"
+                      [disabled]="actionBusy()"
+                      [attr.aria-label]="
+                        (actionInvoiceId() === invoice._id && actionType() === 'download'
+                          ? 'Downloading invoice '
+                          : 'Download invoice ') + invoice.invoiceNumber
+                      "
+                      [attr.title]="
+                        actionInvoiceId() === invoice._id && actionType() === 'download'
+                          ? 'Downloading invoice'
+                          : 'Download invoice'
+                      "
+                      (click)="downloadPdf(invoice)"
+                    >
+                      @if (actionInvoiceId() === invoice._id && actionType() === 'download') {
+                        <svg
+                          class="h-4 w-4 animate-spin"
+                          lucideLoaderCircle
+                          aria-hidden="true"
+                        ></svg>
+                      } @else {
+                        <svg class="h-4 w-4" lucideDownload aria-hidden="true"></svg>
+                      }
+                      <span>{{
+                        actionInvoiceId() === invoice._id && actionType() === 'download'
+                          ? 'Downloading…'
+                          : 'Download'
+                      }}</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-slate-600 transition hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+                      [attr.aria-label]="'Edit invoice ' + invoice.invoiceNumber"
+                      title="Edit invoice"
+                      (click)="editInvoice(invoice)"
+                    >
+                      <svg class="h-4 w-4" lucideEdit aria-hidden="true"></svg>
+                    </button>
+                    <button
+                      type="button"
+                      class="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-slate-600 transition hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+                      [attr.aria-label]="'Delete invoice ' + invoice.invoiceNumber"
+                      title="Delete invoice"
+                      (click)="removeInvoice(invoice)"
+                    >
+                      <svg class="h-4 w-4" lucideTrash2 aria-hidden="true"></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        @if (isLoading()) {
+          <app-spinner />
+        } @else if (loadError()) {
+          <div class="border-t border-slate-200 px-4 py-3 text-center">
+            <p class="text-xs text-red-600">Could not load more invoices.</p>
+            <button
+              type="button"
+              class="mt-1 text-xs font-semibold text-blue-700 hover:text-blue-800"
+              (click)="loadInvoices()"
+            >
+              Try again
+            </button>
+          </div>
+        }
+      } @else if (isLoading()) {
+        <app-spinner />
       } @else if (loadError()) {
-        <div class="border-t border-slate-200 px-4 py-3 text-center">
-          <p class="text-xs text-red-600">Could not load more invoices.</p>
+        <div class="px-6 py-10 text-center">
+          <p class="text-sm font-medium text-slate-900">Invoices could not be loaded</p>
           <button
             type="button"
-            class="mt-1 text-xs font-semibold text-blue-700 hover:text-blue-800"
+            class="mt-3 text-xs font-semibold text-blue-700 hover:text-blue-800"
             (click)="loadInvoices()"
           >
             Try again
           </button>
         </div>
+      } @else {
+        <div class="flex flex-col items-center px-6 py-10 text-center">
+          <span class="grid h-10 w-10 place-items-center rounded-full bg-slate-100 text-slate-500">
+            <svg class="h-5 w-5" lucideFileText aria-hidden="true"></svg>
+          </span>
+          <p class="mt-3 text-sm font-medium text-slate-900">
+            {{ search() ? 'No matching invoices' : 'No invoices yet' }}
+          </p>
+          <p class="mt-1 text-xs text-slate-500">
+            {{ search() ? 'Try another invoice number.' : 'Create an invoice to get started.' }}
+          </p>
+        </div>
       }
-    } @else if (isLoading()) {
-      <p class="px-6 py-10 text-center text-sm text-slate-500" role="status">Loading invoices…</p>
-    } @else if (loadError()) {
-      <div class="px-6 py-10 text-center">
-        <p class="text-sm font-medium text-slate-900">Invoices could not be loaded</p>
-        <button
-          type="button"
-          class="mt-3 text-xs font-semibold text-blue-700 hover:text-blue-800"
-          (click)="loadInvoices()"
-        >
-          Try again
-        </button>
-      </div>
-    } @else {
-      <div class="flex flex-col items-center px-6 py-10 text-center">
-        <span class="grid h-10 w-10 place-items-center rounded-full bg-slate-100 text-slate-500">
-          <svg class="h-5 w-5" lucideFileText aria-hidden="true"></svg>
-        </span>
-        <p class="mt-3 text-sm font-medium text-slate-900">
-          {{ search() ? 'No matching invoices' : 'No invoices yet' }}
-        </p>
-        <p class="mt-1 text-xs text-slate-500">
-          {{ search() ? 'Try another invoice number.' : 'Create an invoice to get started.' }}
-        </p>
-      </div>
-    }
-  </div>
-</section>
+    </div>
+  </section>
+}

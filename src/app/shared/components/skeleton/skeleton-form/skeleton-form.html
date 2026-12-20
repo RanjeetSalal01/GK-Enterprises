@@ -1,0 +1,19 @@
+<div class="space-y-4" role="status" aria-busy="true">
+  <h1 class="page-title">{{ title() }}</h1>
+  <span class="sr-only">Loading {{ title() }}…</span>
+
+  @for (card of cards; track card) {
+    <section class="surface-card p-4 sm:p-5" aria-hidden="true">
+      <div class="h-4 w-28 animate-pulse rounded bg-slate-200"></div>
+
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        @for (field of fields; track field) {
+          <div class="space-y-2">
+            <div class="h-3 w-24 animate-pulse rounded bg-slate-200"></div>
+            <div class="h-10 animate-pulse rounded-lg bg-slate-100"></div>
+          </div>
+        }
+      </div>
+    </section>
+  }
+</div>

@@ -1,0 +1,34 @@
+<dialog
+  #dialog
+  class="m-auto w-[calc(100vw-2rem)] max-w-md rounded-2xl bg-white p-0 shadow-xl backdrop:bg-slate-950/40"
+  (close)="confirm.answer(false)"
+  (click)="onBackdropClick($event)"
+>
+  @if (confirm.request(); as request) {
+    <div class="p-5 sm:p-6">
+      <h2 class="text-base font-semibold text-slate-900">{{ request.title }}</h2>
+      <p class="mt-2 text-sm leading-6 text-slate-600">{{ request.message }}</p>
+
+      <!-- mobile: stacked, confirm on top. desktop: one row, confirm on the right -->
+      <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button
+          type="button"
+          class="secondary-button justify-center"
+          autofocus
+          (click)="confirm.answer(false)"
+        >
+          {{ request.cancelText ?? 'Cancel' }}
+        </button>
+        <button
+          type="button"
+          class="primary-button justify-center"
+          [class.bg-red-600]="request.danger"
+          [class.hover:bg-red-700]="request.danger"
+          (click)="confirm.answer(true)"
+        >
+          {{ request.confirmText ?? 'Confirm' }}
+        </button>
+      </div>
+    </div>
+  }
+</dialog>

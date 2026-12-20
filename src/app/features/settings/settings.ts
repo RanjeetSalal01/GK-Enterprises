@@ -5,6 +5,8 @@ import { LucideArrowLeft, LucideEdit, LucidePlus, LucideX } from '@lucide/angula
 import { toast } from 'ngx-sonner';
 import { ApiEndpoint } from '../../core/config/api-endpoint';
 import { Api } from '../../core/services/api';
+import { finalize } from 'rxjs';
+import { SkeletonForm } from '../../shared/components/skeleton/skeleton-form/skeleton-form';
 
 interface StandardNote {
   id: number;
@@ -37,7 +39,7 @@ interface SettingsModel {
 }
 
 @Component({
-  imports: [FormField, CommonModule, LucideX, LucidePlus, LucideEdit, LucideArrowLeft],
+  imports: [FormField, CommonModule, LucideX, LucidePlus, LucideEdit, LucideArrowLeft, SkeletonForm],
   selector: 'app-settings',
   templateUrl: './settings.html',
 })
@@ -46,6 +48,7 @@ export class Settings implements OnInit {
   apiService = inject(Api);
 
   isEdit = signal(false);
+  isLoading = signal(false);
 
   // Main form data
   settingsModel = signal<SettingsModel>({
@@ -97,10 +100,13 @@ export class Settings implements OnInit {
   }
 
   getCompanyInfo(): void {
+    this.isLoading.set(true);
     try {
       let url = `${this.apiEndpoint.baseUrl}/${this.apiEndpoint.company.getCompany}`;
 
-      this.apiService.get(url).subscribe({
+      this.apiService.get(url)
+      .pipe(finalize(() => this.isLoading.set(false)))
+      .subscribe({
         next: (response: any) => {
           // Assuming the response is in the correct format
           this.settingsModel.set(this.transformResponse(response.data));
