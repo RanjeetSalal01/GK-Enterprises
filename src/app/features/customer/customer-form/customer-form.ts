@@ -51,8 +51,8 @@ export class CustomerForm {
     // pattern(path.email, /^[^\s@]+@[^\s@]+\.[^\s@]+$/);
     required(path.gstin);
     pattern(path.gstin, /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/);
-    required(path.pan);
-    pattern(path.pan, /^[A-Z]{5}\d{4}[A-Z]$/);
+    // required(path.pan);
+    // pattern(path.pan, /^[A-Z]{5}\d{4}[A-Z]$/);
     required(path.state);
     required(path.address);
   });
