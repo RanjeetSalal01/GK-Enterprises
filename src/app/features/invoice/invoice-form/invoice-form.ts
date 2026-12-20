@@ -170,7 +170,7 @@ export class InvoiceForm {
     if (!buyer) return '';
     if (!GSTIN_PATTERN.test(buyer.gstin ?? ''))
       return 'This customer’s GSTIN is missing or invalid.';
-    if (!PAN_PATTERN.test(buyer.pan ?? '')) return 'This customer’s PAN is missing or invalid.';
+    // if (!PAN_PATTERN.test(buyer.pan ?? '')) return 'This customer’s PAN is missing or invalid.';
     return '';
   });
 
