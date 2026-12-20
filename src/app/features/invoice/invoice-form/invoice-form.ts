@@ -233,6 +233,7 @@ export class InvoiceForm {
 
   // company notes, all ticked for a new invoice; on edit only the saved ones are ticked
   buildNotes(companyNotes: string[] = [], savedNotes?: string[]): Note[] {
+    console.log([...new Set([...companyNotes, ...(savedNotes ?? [])])])
     return [...new Set([...companyNotes, ...(savedNotes ?? [])])].map((text) => ({
       text,
       enabled: savedNotes ? savedNotes.includes(text) : true,

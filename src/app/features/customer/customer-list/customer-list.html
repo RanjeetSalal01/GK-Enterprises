@@ -52,12 +52,8 @@
                 <p class="break-words font-semibold text-slate-900">{{ customer.name }}</p>
                 <dl class="mt-2 space-y-1 text-[11px] leading-4 text-slate-600">
                   <div class="flex gap-1.5">
-                    <dt class="shrink-0 font-medium text-slate-500">Phone</dt>
-                    <dd class="min-w-0 break-all">{{ customer.phone }}</dd>
-                  </div>
-                  <div class="flex gap-1.5">
-                    <dt class="shrink-0 font-medium text-slate-500">Email</dt>
-                    <dd class="min-w-0 break-all">{{ customer.email }}</dd>
+                    <dt class="shrink-0 font-medium text-slate-500">GSTIN</dt>
+                    <dd class="min-w-0 break-all">{{ customer.gstin }}</dd>
                   </div>
                   <div class="flex gap-1.5">
                     <dt class="shrink-0 font-medium text-slate-500">State</dt>
@@ -84,10 +80,9 @@
           >
             <tr>
               <th scope="col" class="w-[22%] px-3 py-3 lg:px-4">Name</th>
-              <th scope="col" class="w-[18%] px-3 py-3 lg:px-4">Phone</th>
-              <th scope="col" class="w-[30%] px-3 py-3 lg:px-4">Email</th>
+              <th scope="col" class="w-[18%] px-3 py-3 lg:px-4">GSTIN</th>
               <th scope="col" class="w-[15%] px-3 py-3 lg:px-4">State</th>
-              <th scope="col" class="w-[15%] px-2 py-3"><span class="sr-only">Actions</span></th>
+              <th scope="col" class="w-[15%] px-2 py-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200 text-xs text-slate-600">
@@ -96,8 +91,7 @@
                 <td class="truncate px-3 py-3 font-medium text-slate-900 lg:px-4">
                   {{ customer.name }}
                 </td>
-                <td class="truncate px-3 py-3 lg:px-4">{{ customer.phone }}</td>
-                <td class="truncate px-3 py-3 lg:px-4">{{ customer.email }}</td>
+                <td class="truncate px-3 py-3 lg:px-4">{{ customer.gstin }}</td>
                 <td class="truncate px-3 py-3 lg:px-4">{{ customer.state }}</td>
                 <td class="px-2 py-2">
                   <div class="flex justify-end">
