@@ -1,4 +1,4 @@
-<section aria-label="Billing dashboard">
+<section class="flex min-h-[calc(100dvh-8rem)] flex-col" aria-label="Billing dashboard">
   <header class="flex shrink-0 items-center justify-between">
     <a
       class="group flex items-center gap-3"
@@ -15,33 +15,64 @@
         ></span>
       </span>
       <span class="grid gap-0.5">
-        <strong class="text-sm font-semibold text-slate-900 sm:text-base"
-          >Gurukripa Enterprises</strong
-        >
+          <strong class="text-sm font-semibold text-slate-900 sm:text-base">Gurukripa Enterprises</strong>
         <span class="text-xs font-medium tracking-wide text-indigo-600">SMART BILLING</span>
       </span>
     </a>
-    <!-- <a
-          class="grid h-10 w-10 place-items-center rounded-xl text-slate-500 transition-colors hover:bg-white hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-          routerLink="/settings"
-          aria-label="Settings"
-        >
-          <svg class="h-5 w-5" lucideSettings aria-hidden="true"></svg>
-        </a> -->
   </header>
 
-  <div class="mt-4 grid grid-cols-3 gap-2 sm:mt-5 sm:gap-3" aria-label="Billing summary">
-    @for (card of summaryCards; track card.label) {
-      <article class="surface-card min-w-0 p-3 sm:p-4">
-        <p class="truncate text-xs text-slate-500">{{ card.label }}</p>
-        <p class="mt-1 truncate text-sm font-semibold text-indigo-700 sm:text-base">
-          {{ card.value }}
+  <section
+      class="relative mt-5 flex flex-1 flex-col items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-white via-indigo-50/60 to-white px-5 py-8 text-center sm:mt-7 sm:px-8"
+      aria-labelledby="home-welcome-title"
+  >
+      <div
+        class="pointer-events-none absolute -right-20 top-0 h-64 w-64 rounded-full bg-indigo-200/40 blur-3xl"
+        aria-hidden="true"
+      ></div>
+      <div
+        class="pointer-events-none absolute -bottom-16 -left-16 h-56 w-56 rounded-full bg-cyan-100/70 blur-3xl"
+        aria-hidden="true"
+      ></div>
+
+      <figure class="relative mb-5 w-full max-w-xs sm:mb-7 sm:max-w-sm">
+        <img
+          class="h-48 w-full object-contain sm:h-60"
+          src="images/welcome-illustration.svg"
+          alt="A billing app with a successful invoice checkmark"
+        />
+      </figure>
+
+      <div class="relative max-w-lg">
+        <p
+          class="mb-3 inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white/80 px-3 py-1.5 text-xs font-medium text-indigo-700 shadow-sm"
+        >
+          <span class="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+          Your billing workspace
         </p>
-      </article>
-    } @empty {
-      <p class="col-span-3 text-center text-sm text-slate-500 sm:text-base">
-        No summary cards available.
-      </p>
-    }
-  </div>
+        <h1
+          id="home-welcome-title"
+          class="text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl"
+        >
+          Welcome to <span class="text-indigo-700">Smart Billing</span>
+        </h1>
+        <p class="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-600 sm:text-base">
+          Create and manage your business invoices with ease.
+        </p>
+
+        <div class="mt-6 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+          <a
+            routerLink="/invoice/new"
+            class="primary-button inline-flex min-h-11 items-center justify-center rounded-xl px-5 text-sm font-semibold shadow-md shadow-indigo-900/15 hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600"
+          >
+            Create an invoice
+          </a>
+          <a
+            routerLink="/invoice"
+            class="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white/80 px-5 text-sm font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-white hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600"
+          >
+            View invoices
+          </a>
+        </div>
+      </div>
+  </section>
 </section>

@@ -35,6 +35,17 @@
     />
   </label>
 
+  @if (actionStatus(); as status) {
+    <p
+      class="mb-3 flex shrink-0 items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs font-medium text-blue-800"
+      role="status"
+      aria-live="polite"
+    >
+      <svg class="h-4 w-4 animate-spin" lucideLoaderCircle aria-hidden="true"></svg>
+      {{ status }}
+    </p>
+  }
+
   <div
     #list
     (scroll)="onScroll(list)"
@@ -60,23 +71,35 @@
             <div class="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5">
               <button
                 type="button"
-                class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 text-[11px] font-semibold text-blue-700 transition hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
-                [attr.aria-label]="'Prepare PDF for invoice ' + invoice.invoiceNumber"
-                title="Prepare PDF"
+                class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 text-[11px] font-semibold text-blue-700 transition hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-wait disabled:opacity-60"
+                [disabled]="actionBusy()"
+                [attr.aria-label]="(actionInvoiceId() === invoice._id && actionType() === 'generate' ? 'Generating PDF for invoice ' : 'Prepare PDF for invoice ') + invoice.invoiceNumber"
+                [attr.title]="actionInvoiceId() === invoice._id && actionType() === 'generate' ? 'Generating PDF' : 'Prepare PDF'"
                 (click)="generatePdf(invoice)"
               >
-                <svg class="h-4 w-4" lucideFileDown aria-hidden="true"></svg>
-                <span>Prepare PDF</span>
+                @if (actionInvoiceId() === invoice._id && actionType() === 'generate') {
+                  <svg class="h-4 w-4 animate-spin" lucideLoaderCircle aria-hidden="true"></svg>
+                  <span>Generating…</span>
+                } @else {
+                  <svg class="h-4 w-4" lucideFileDown aria-hidden="true"></svg>
+                  <span>Prepare PDF</span>
+                }
               </button>
               <button
                 type="button"
-                class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400"
-                [attr.aria-label]="'Download invoice ' + invoice.invoiceNumber"
-                title="Download invoice"
+                class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 disabled:cursor-wait disabled:opacity-60"
+                [disabled]="actionBusy()"
+                [attr.aria-label]="(actionInvoiceId() === invoice._id && actionType() === 'download' ? 'Downloading invoice ' : 'Download invoice ') + invoice.invoiceNumber"
+                [attr.title]="actionInvoiceId() === invoice._id && actionType() === 'download' ? 'Downloading invoice' : 'Download invoice'"
                 (click)="downloadPdf(invoice)"
               >
-                <svg class="h-4 w-4" lucideDownload aria-hidden="true"></svg>
-                <span>Download</span>
+                @if (actionInvoiceId() === invoice._id && actionType() === 'download') {
+                  <svg class="h-4 w-4 animate-spin" lucideLoaderCircle aria-hidden="true"></svg>
+                  <span>Downloading…</span>
+                } @else {
+                  <svg class="h-4 w-4" lucideDownload aria-hidden="true"></svg>
+                  <span>Download</span>
+                }
               </button>
               <button
                 type="button"
@@ -128,22 +151,32 @@
                 <div class="flex items-center justify-end gap-1">
                   <button
                     type="button"
-                    class="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-slate-600 transition hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
-                    [attr.aria-label]="'Prepare PDF for invoice ' + invoice.invoiceNumber"
-                    title="Prepare PDF"
+                    class="grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-slate-600 transition hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-wait disabled:opacity-60"
+                    [disabled]="actionBusy()"
+                    [attr.aria-label]="(actionInvoiceId() === invoice._id && actionType() === 'generate' ? 'Generating PDF for invoice ' : 'Prepare PDF for invoice ') + invoice.invoiceNumber"
+                    [attr.title]="actionInvoiceId() === invoice._id && actionType() === 'generate' ? 'Generating PDF' : 'Prepare PDF'"
                     (click)="generatePdf(invoice)"
                   >
-                    <svg class="h-4 w-4" lucideFileDown aria-hidden="true"></svg>
+                    @if (actionInvoiceId() === invoice._id && actionType() === 'generate') {
+                      <svg class="h-4 w-4 animate-spin" lucideLoaderCircle aria-hidden="true"></svg>
+                    } @else {
+                      <svg class="h-4 w-4" lucideFileDown aria-hidden="true"></svg>
+                    }
                   </button>
                   <button
                     type="button"
-                    class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400"
-                    [attr.aria-label]="'Download invoice ' + invoice.invoiceNumber"
-                    title="Download invoice"
+                    class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 disabled:cursor-wait disabled:opacity-60"
+                    [disabled]="actionBusy()"
+                    [attr.aria-label]="(actionInvoiceId() === invoice._id && actionType() === 'download' ? 'Downloading invoice ' : 'Download invoice ') + invoice.invoiceNumber"
+                    [attr.title]="actionInvoiceId() === invoice._id && actionType() === 'download' ? 'Downloading invoice' : 'Download invoice'"
                     (click)="downloadPdf(invoice)"
                   >
-                    <svg class="h-4 w-4" lucideDownload aria-hidden="true"></svg>
-                    <span>Download</span>
+                    @if (actionInvoiceId() === invoice._id && actionType() === 'download') {
+                      <svg class="h-4 w-4 animate-spin" lucideLoaderCircle aria-hidden="true"></svg>
+                    } @else {
+                      <svg class="h-4 w-4" lucideDownload aria-hidden="true"></svg>
+                    }
+                    <span>{{ actionInvoiceId() === invoice._id && actionType() === 'download' ? 'Downloading…' : 'Download' }}</span>
                   </button>
                   <button
                     type="button"

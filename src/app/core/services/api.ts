@@ -15,6 +15,10 @@ export class Api {
     return this.http.get<T>(url, headers);
   }
 
+  getBlob(url: string) {
+    return this.http.get(url, { responseType: 'blob' });
+  }
+
   post<T>(url: string, body: unknown) {
     return this.http.post<T>(url, body);
   }
